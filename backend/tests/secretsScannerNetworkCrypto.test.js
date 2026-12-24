@@ -9,6 +9,8 @@ const ethAddress = '0x' + 'aB3d'.repeat(10); // 0xaB3daB3daB3daB3daB3daB3daB3daB
 const btcP2PKH = '1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2';
 const btcP2SH = '3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy';
 const btcBech32 = 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4';
+const nanoAddress = 'nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3'; // Nano genesis account
+const nanoLegacy = 'xrb_1111111111111111111111111111111111111111111111111111hifc8npp'; // burn address, legacy prefix
 
 // ===========================================================================
 // IPv4 Address Detection
@@ -143,6 +145,53 @@ test('BTC: description contains Network/Crypto Leak', () => {
   const btcRule = rules.find(r => r.type === 'Bitcoin (BTC) Wallet Address');
   assert.ok(btcRule, 'BTC rule should exist');
   assert.ok(btcRule.description.includes('Network/Crypto Leak'), 'description should mention Network/Crypto Leak');
+});
+
+// ===========================================================================
+// Nano Wallet Detection
+// ===========================================================================
+
+test('XNO: detects nano_ address', () => {
+  const content = `const nanoAddr = "${nanoAddress}";`;
+  const findings = scanSecrets(content);
+  const nanoFindings = findings.filter(f => f.type === 'Nano (XNO) Wallet Address');
+  assert.equal(nanoFindings.length, 1, 'should detect nano_ address');
+});
+
+test('XNO: detects legacy xrb_ address', () => {
+  const content = `const nanoAddr = "${nanoLegacy}";`;
+  const findings = scanSecrets(content);
+  const nanoFindings = findings.filter(f => f.type === 'Nano (XNO) Wallet Address');
+  assert.equal(nanoFindings.length, 1, 'should detect xrb_ address');
+});
+
+test('XNO: does NOT flag addresses with characters outside the Nano alphabet', () => {
+  // Nano's base32 alphabet has no 0, 2, l or v
+  const content = `const x = "${nanoAddress.slice(0, -4)}0l2v";`;
+  const findings = scanSecrets(content);
+  const nanoFindings = findings.filter(f => f.type === 'Nano (XNO) Wallet Address');
+  assert.equal(nanoFindings.length, 0, 'should not flag invalid characters');
+});
+
+test('XNO: does NOT flag a bare nano_ prefix or short identifiers', () => {
+  const content = 'const nano_config = { nano_timeout: 30 };';
+  const findings = scanSecrets(content);
+  const nanoFindings = findings.filter(f => f.type === 'Nano (XNO) Wallet Address');
+  assert.equal(nanoFindings.length, 0, 'should not flag identifiers');
+});
+
+test('XNO: description contains Network/Crypto Leak', () => {
+  const nanoRule = rules.find(r => r.type === 'Nano (XNO) Wallet Address');
+  assert.ok(nanoRule, 'Nano rule should exist');
+  assert.ok(nanoRule.description.includes('Network/Crypto Leak'), 'description should mention Network/Crypto Leak');
+});
+
+test('scanSecretsInChanges: detects Nano wallet in PR diff changes', () => {
+  const changes = [
+    { line: 7, content: `const addr = "${nanoAddress}";` }
+  ];
+  const results = scanSecretsInChanges(changes);
+  assert.ok(results.findings.some(f => f.comment.includes('Nano (XNO)')), 'comment should mention Nano (XNO)');
 });
 
 // ===========================================================================
