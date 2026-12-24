@@ -35,6 +35,7 @@ const EXPECTED_RULE_TYPES = [
   'Hardcoded IPv4 Address',
   'Ethereum (ETH) Wallet Address',
   'Bitcoin (BTC) Wallet Address',
+  'Nano (XNO) Wallet Address',
 ];
 
 // ---------------------------------------------------------------------------
@@ -45,8 +46,8 @@ test('rules is an array with at least one entry', () => {
   assert.ok(rules.length > 0, 'rules should not be empty');
 });
 
-test('rules has exactly 17 entries', () => {
-  assert.equal(rules.length, 17, 'rules array should have 17 entries');
+test('rules has exactly 18 entries', () => {
+  assert.equal(rules.length, 18, 'rules array should have 18 entries');
 });
 
 test('every rule has a type string', () => {
@@ -246,6 +247,20 @@ test('Bitcoin (BTC) Wallet Address rule exists and matches BTC formats', () => {
 
   btcRule.regex.lastIndex = 0;
   assert.ok(btcRule.regex.test('bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4'), 'should match Bech32 address');
+});
+
+test('Nano (XNO) Wallet Address rule exists and matches Nano formats', () => {
+  const nanoRule = rules.find((r) => r.type === 'Nano (XNO) Wallet Address');
+  assert.ok(nanoRule, 'Nano wallet rule should exist');
+
+  nanoRule.regex.lastIndex = 0;
+  assert.ok(nanoRule.regex.test('nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3'), 'should match nano_ address');
+
+  nanoRule.regex.lastIndex = 0;
+  assert.ok(nanoRule.regex.test('xrb_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3'), 'should match legacy xrb_ address');
+
+  nanoRule.regex.lastIndex = 0;
+  assert.ok(!nanoRule.regex.test('nano_3t6k35gi95xu6tergt6p69ck76'), 'should NOT match truncated address');
 });
 
 test('each rule regex source is non-empty', () => {

@@ -75,6 +75,11 @@ export const rules = [
     description: "🪙 [Network/Crypto Leak] Hardcoded Bitcoin wallet address detected. Committing cryptocurrency wallet addresses to public repositories exposes them to scraping bots and targeted attacks."
   },
   {
+    type: "Nano (XNO) Wallet Address",
+    regex: /\b(?:nano|xrb)_[13][13-9a-km-uw-z]{59}\b/g,
+    description: "🪙 [Network/Crypto Leak] Hardcoded Nano (XNO) wallet address detected. Nano addresses are public account identifiers on the block lattice, so committing one links the repository to that account's full transaction history."
+  },
+  {
     type: "Slack Token Check",
     regex: /\bxox[baprs]-[0-9a-zA-Z]{10,48}\b/g,
     description: "Potential hardcoded Slack token (User, Bot, App, or Workspace) detected. Unauthorized users can interact with your Slack workspace APIs."
